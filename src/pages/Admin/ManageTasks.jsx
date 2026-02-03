@@ -65,8 +65,6 @@ export default function ManageTasks() {
     navigate('/admin/create-task', { state: { taskId: taskData._id } });
   };
 
-  console.log({filteredTasks});
-
   return (
     <DashboardLayout activeMenu="Manage Tasks">
       <div className="my-5">

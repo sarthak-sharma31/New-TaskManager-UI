@@ -1,12 +1,13 @@
 import React from 'react'
 
 export default function AvatarGroup({ avatars, maxVisible=3 }) {
+
     return (
         <div className="flex items-center">
             {avatars.slice(0, maxVisible).map((avatar, index) => (
                 <img
                     key={index}
-                    src={avatar}
+                    src={avatar || "/av4.jpg"}
                     alt={`Avatar ${index}`}
                     className="w-9 h-9 rounded-full border-2 border-white -ml-3 first:ml-0"
                 />

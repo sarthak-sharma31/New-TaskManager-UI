@@ -12,6 +12,7 @@ import { LuArrowRight } from 'react-icons/lu';
 import TaskListTable from '../../components/TaskListTable';
 import CustomPieChart from '../../components/charts/CustomPieChart';
 import CustomBarChart from '../../components/charts/CustomBarChart';
+import ChartSkeleton from '../../components/Cards/ChartSkeleton';
 
 const COLORS = ["#8D51FF", "#00B8D8", "#7BCE00"]
 
@@ -25,8 +26,10 @@ export default function UserDashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [pieChartData, setPieChartData] = useState([]);
   const [barChartData, setBarChartData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const getDashboardData = async () => {
+    setIsLoading(true);
     try {
       const response = await axiosInstance.get(
         API_PATHS.TASKS.GET_USER_DASHBOARD_DATA
@@ -38,6 +41,8 @@ export default function UserDashboard() {
       }
     } catch (error) {
       console.error("Error fetching users:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -126,10 +131,14 @@ export default function UserDashboard() {
               <h5 className="font-medium">Task Distribution</h5>
             </div>
 
-            <CustomPieChart
-              data={pieChartData}
-              colors={COLORS}
-            />
+            {isLoading ? (
+              <ChartSkeleton height={325} />
+            ) : (
+              <CustomPieChart
+                data={pieChartData}
+                colors={COLORS}
+              />
+            )}
           </div>
         </div>
 
@@ -139,9 +148,13 @@ export default function UserDashboard() {
               <h5 className="font-medium">Task Priority Levels</h5>
             </div>
 
-            <CustomBarChart
-              data={barChartData}
-            />
+            {isLoading ? (
+              <ChartSkeleton height={325} />
+            ) : (
+              <CustomBarChart
+                data={barChartData}
+              />
+            )}
           </div>
         </div>
 

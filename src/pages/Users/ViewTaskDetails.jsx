@@ -9,6 +9,7 @@ import moment from 'moment';
 export default function ViewTaskDetails() {
   const { id } = useParams();
   const [task, setTask] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const getStatusTagColor = (status) => {
     switch (status) {
@@ -26,16 +27,19 @@ export default function ViewTaskDetails() {
   // get Task info by ID
   const getTaskDetailsByID = async (id) => {
     try {
+      setLoading(true);
+
       const response = await axiosInstance.get(
         API_PATHS.TASKS.GET_TASK_BY_ID(id)
       );
 
       if (response.data) {
-        const taskInfo = response.data;
-        setTask(taskInfo);
+        setTask(response.data);
       }
     } catch (error) {
-      console.error("Error fetching users:", error);
+      console.error("Error fetching task:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -78,75 +82,77 @@ export default function ViewTaskDetails() {
   return (
     <DashboardLayout activeMenu={'My Tasks'}>
       <div className="mt-5">
-        {task && <div className="grid grid-cols-1 md:grid-cols-4 mt-4">
-          <div className="form-card col-span-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm md:text-xl font-medium">
-                {task?.title}
-              </h2>
+        {loading ? (<TaskDetailsSkeleton />) : (task && (
+          <div className="grid grid-cols-1 md:grid-cols-4 mt-4">
 
-              <div
-                className={`text-[11px] md:text-[13px] font-medium ${getStatusTagColor(
-                  task?.status
-                )} px-4 py-0.5 rounded`}
-              >
-                {task?.status}
-              </div>
-            </div>
+            <div className="form-card col-span-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm md:text-xl font-medium">
+                  {task?.title}
+                </h2>
 
-            <div className='mt-4'>
-              <InfoBox label='Description' value={task?.description} />
-            </div>
-
-
-            <div className="grid grid-cols-12 gap-4 mt-4">
-              <div className="col-span-6 md:col-span-4">
-                <InfoBox label="Priority" value={task?.priority} />
+                <div
+                  className={`text-[11px] md:text-[13px] font-medium ${getStatusTagColor(
+                    task?.status
+                  )} px-4 py-0.5 rounded`}
+                >
+                  {task?.status}
+                </div>
               </div>
 
-              <div className="col-span-6 md:col-span-4">
-                <InfoBox
-                  label="Due Date"
-                  value={
-                    task?.dueDate
-                      ? moment(task?.dueDate).format("Do MMM YYYY")
-                      : "N/A"
-                  }
-                />
+              <div className='mt-4'>
+                <InfoBox label='Description' value={task?.description} />
               </div>
 
-              <div className="col-span-6 md:col-span-4">
+
+              <div className="grid grid-cols-12 gap-4 mt-4">
+                <div className="col-span-6 md:col-span-4">
+                  <InfoBox label="Priority" value={task?.priority} />
+                </div>
+
+                <div className="col-span-6 md:col-span-4">
+                  <InfoBox
+                    label="Due Date"
+                    value={
+                      task?.dueDate
+                        ? moment(task?.dueDate).format("Do MMM YYYY")
+                        : "N/A"
+                    }
+                  />
+                </div>
+
+                <div className="col-span-6 md:col-span-4">
+                  <label className="text-xs font-medium text-slate-500">
+                    Assigned To
+                  </label>
+                  <AvatarGroup
+                    avatars={task?.assignedTo?.map(item => item?.profileImageUrl)}
+                    maxVisible={5}
+                  />
+
+
+                </div>
+              </div>
+
+              <div className="mt-2">
                 <label className="text-xs font-medium text-slate-500">
-                  Assigned To
+                  Todo Checklist
                 </label>
-                <AvatarGroup
-                  avatars={
-                    task?.assignedTo?.map((item) => { item?.profileImageUrl || "/av4.jpg" }) || []
-                  }
-                  maxVisible={5}
-                />
 
+                {task?.todoChecklist?.map((item, index) => (
+                  <TodoCheckList
+                    key={`todo_${index}`}
+                    text={item.text}
+                    isChecked={item?.completed}
+                    onChange={() => updateTodoChecklist(index)}
+                  />
+                ))}
               </div>
+
+
             </div>
 
-            <div className="mt-2">
-              <label className="text-xs font-medium text-slate-500">
-                Todo Checklist
-              </label>
-
-              {task?.todoChecklist?.map((item, index) => (
-                <TodoCheckList
-                  key={`todo_${index}`}
-                  text={item.text}
-                  isChecked={item?.completed}
-                  onChange={() => updateTodoChecklist(index)}
-                />
-              ))}
-            </div>
-
-
-          </div>
-        </div>}
+          </div>))}
       </div>
 
     </DashboardLayout>
@@ -182,6 +188,45 @@ const TodoCheckList = ({ text, isChecked, onChange }) => {
       <p className="text-[13px] text-gray-800">
         {text}
       </p>
+    </div>
+  );
+};
+
+const TaskDetailsSkeleton = () => {
+  return (
+    <div className="form-card col-span-3 animate-pulse">
+      {/* Title + Status */}
+      <div className="flex items-center justify-between">
+        <div className="h-6 w-1/2 bg-gray-200 rounded"></div>
+        <div className="h-5 w-24 bg-gray-200 rounded"></div>
+      </div>
+
+      {/* Description */}
+      <div className="mt-4 space-y-2">
+        <div className="h-3 w-24 bg-gray-200 rounded"></div>
+        <div className="h-4 w-full bg-gray-200 rounded"></div>
+        <div className="h-4 w-5/6 bg-gray-200 rounded"></div>
+      </div>
+
+      {/* Info boxes */}
+      <div className="grid grid-cols-12 gap-4 mt-6">
+        {[1, 2, 3].map((_, i) => (
+          <div key={i} className="col-span-6 md:col-span-4 space-y-2">
+            <div className="h-3 w-20 bg-gray-200 rounded"></div>
+            <div className="h-4 w-full bg-gray-200 rounded"></div>
+          </div>
+        ))}
+      </div>
+
+      {/* Todo checklist */}
+      <div className="mt-6 space-y-3">
+        {[1, 2, 3].map((_, i) => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="w-4 h-4 bg-gray-200 rounded"></div>
+            <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

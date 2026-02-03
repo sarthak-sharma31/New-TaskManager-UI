@@ -5,11 +5,13 @@ import axiosInstance from '../../utils/axiosInstance';
 import { API_PATHS } from '../../utils/apiPaths';
 import TaskStatusTabs from '../../components/TaskStatusTabs';
 import TaskCard from '../../components/Cards/TaskCard';
+import TaskCardSkeleton from '../../components/Cards/TaskCardSkeleton';
 
 export default function MyTasks() {
   const [allTasks, setAllTasks] = useState([]);
   const [tabs, setTabs] = useState([]);
   const [filterStatus, setFilterStatus] = useState('all');
+  const [isLoading, setIsLoading] = useState(true);
 
   const navigate = useNavigate();
 
@@ -21,6 +23,7 @@ export default function MyTasks() {
   };
 
   const getAllTasks = async () => {
+    setIsLoading(true);
     try {
       const response = await axiosInstance.get(
         API_PATHS.TASKS.GET_ALL_TASKS
@@ -39,6 +42,8 @@ export default function MyTasks() {
       ]);
     } catch (error) {
       console.error('Error fetching tasks:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -46,7 +51,6 @@ export default function MyTasks() {
     getAllTasks();
   }, []);
 
-  // ✅ CORRECT FILTERING USING statusMap
   const filteredTasks = useMemo(() => {
     if (filterStatus === 'all') return allTasks;
 
@@ -58,7 +62,7 @@ export default function MyTasks() {
   const handleClick = (taskID) => {
     navigate(`/user/task-details/${taskID}`);
   };
-console.log({filteredTasks})
+
   return (
     <DashboardLayout activeMenu="My Tasks">
       <div className="my-5">
@@ -75,25 +79,29 @@ console.log({filteredTasks})
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          {filteredTasks?.map((item) => (
-            <TaskCard
-              key={item._id}
-              title={item.title}
-              description={item.description}
-              priority={item.priority}
-              status={item.status}
-              progress={item.progress}
-              createdAt={item.createdAt}
-              dueDate={item.dueDate}
-              assignedTo={item.assignedTo?.map(
-                (user) => user?.profileImageUrl
-              )}
-              attachmentCount={item.attachments?.length || 0}
-              completedTodoCount={item.completedTodoCount || 0}
-              todoChecklist={item.todoChecklist || []}
-              onClick={() => handleClick(item._id)}
-            />
-          ))}
+          {isLoading
+            ? Array.from({ length: 6 }).map((_, index) => (
+              <TaskCardSkeleton key={index} />
+            ))
+            : filteredTasks.map((item) => (
+              <TaskCard
+                key={item._id}
+                title={item.title}
+                description={item.description}
+                priority={item.priority}
+                status={item.status}
+                progress={item.progress}
+                createdAt={item.createdAt}
+                dueDate={item.dueDate}
+                assignedTo={item.assignedTo?.map(
+                  (user) => user?.profileImageUrl
+                )}
+                attachmentCount={item.attachments?.length || 0}
+                completedTodoCount={item.completedTodoCount || 0}
+                todoChecklist={item.todoChecklist || []}
+                onClick={() => handleClick(item._id)}
+              />
+            ))}
         </div>
       </div>
     </DashboardLayout>

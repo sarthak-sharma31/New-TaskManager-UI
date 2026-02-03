@@ -4,7 +4,7 @@ import AvatarGroup from "../AvatarGroup";
 import { LuPaperclip } from "react-icons/lu";
 import moment from "moment";
 
-export default function TaskCard({ title, description, priority, status, progress, createdAt, dueDate, assignedTo, attachmentCount, completedTodoCount, todoChecklist, onClick }) {
+export default function TaskCard({ title, description, priority, status, progress, createdAt, dueDate, assignedTo, completedTodoCount, todoChecklist, onClick }) {
 
     const getStatusTagColor = () => {
         switch (status) {
@@ -30,8 +30,6 @@ export default function TaskCard({ title, description, priority, status, progres
                 return "text-rose-500 bg-rose-50 border border-rose-500/10";
         }
     };
-
-    console.log({assignedTo});
 
     return (
         <div className="bg-white rounded-xl py-4 shadow-md shadow-gray-100 border border-gray-200/50 cursor-pointer" onClick={onClick}>
